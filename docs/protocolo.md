@@ -69,3 +69,10 @@ Mesmos leads, mas **sem sorteio**: os vendedores ligam para quem parece mais que
 ## Tamanho do teste
 
 O mesmo desenho com 2.000, 8.000, 20.000 e 40.000 leads. Acima de 8.000, os leads são reamostrados com reposição, com desfechos novos. A pergunta é quantos leads o teste precisa para o uplift superar o modelo de resposta.
+
+## Desvios
+
+- **Tamanho do teste: LightGBM fixo e 30 repetições,** em vez da escolha pela validação e de 100 repetições, para caber no tempo. Na campanha principal, a escolha pela validação ficou quase cara ou coroa (T: 51 logística × 49 LightGBM; X: 53 × 47), e os dois aprendizes empatam.
+- **O vencedor da validação é retreinado no treino inteiro** (ajuste + validação) antes do teste. O protocolo não dizia.
+- **O grupo "não perturbe" saiu pequeno: 50 leads (0,6%).** A regra foi fixada antes de olhar quantos leads ela pegava. Com tão poucos, o efeito negativo quase não pesa no resultado.
+- **A Qini no cenário observacional** foi calculada no teste sem sorteio, onde ela não vale. Ficou no resultado de propósito, para mostrar que ela engana.
