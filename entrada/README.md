@@ -1,0 +1,1 @@
+`leads.csv`: os 8.000 leads do [gerador da NovaTech](https://github.com/amaral-code/novatech-data-generator) (projeto 01), commit `c2c5a84`, sem nome, e-mail, telefone e empresa. `ganhou` = o lead virou conta e a primeira oportunidade de novo negócio foi `Fechada Ganha` (7,03%).
