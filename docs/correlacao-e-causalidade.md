@@ -2,7 +2,7 @@
 
 ## O que parece
 
-Num trimestre normal, sem sorteio, os vendedores ligam para os leads que parecem mais quentes, e ligam para 30% deles. No fim:
+Num dos trimestres simulados, sem sorteio, os vendedores ligam para os leads que parecem mais quentes, e ligam para 30% deles. No fim:
 
 - **quem recebeu ligação comprou 14,2%;**
 - **quem não recebeu comprou 5,5%.**
