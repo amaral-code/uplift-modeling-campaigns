@@ -3,7 +3,7 @@ scikit-uplift==0.7.0
 scikit-learn==1.9.1
 lightgbm==4.7.0
 pandas==3.1.2
-numpy==2.4.6
+numpy==2.5.5
 scipy
 matplotlib
 pytest==8.4.2
