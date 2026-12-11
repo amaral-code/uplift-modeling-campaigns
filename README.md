@@ -1,8 +1,8 @@
-# uplift-modeling-campaigns
+# Uplift de ligações comerciais · NovaTech
 
-[![CI](https://github.com/amaral-code/uplift-modeling-campaigns/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/uplift-modeling-campaigns/actions/workflows/ci.yml)
+[![CI](https://github.com/amaral-code/uplift-modeling-campaigns/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/uplift-modeling-campaigns/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/amaral-code/uplift-modeling-campaigns)](https://github.com/amaral-code/uplift-modeling-campaigns/releases)
 
-**PT** · [EN](#english)
+[English](README.en.md)
 
 Para quem a NovaTech deve ligar: para quem vai comprar, ou para quem compra **por causa** da ligação? A partir de uma campanha simulada com grupo de controle nos 8.000 leads do [gerador](https://github.com/amaral-code/novatech-data-generator) (projeto 01), o projeto:
 
@@ -11,9 +11,41 @@ Para quem a NovaTech deve ligar: para quem vai comprar, ou para quem compra **po
 - mede quanto o teste precisa crescer para o uplift valer a pena;
 - mostra, com números, por que "quem recebeu ligação comprou mais" não prova que a ligação vendeu.
 
+É o projeto 25 da série.
+
+## Como explicar em 1 minuto
+
+1. **Problema:** o lead score diz quem vai comprar, e por isso manda ligar para quem compraria de qualquer jeito. A pergunta certa é quem compra **por causa** da ligação.
+2. **Decisão:** efeito plantado e conhecido, 100 campanhas sorteadas, T-learner e X-learner do `causalml` contra o lead score, ligando para os 30% que os SDRs conseguem atender. Alternativas e custo em [docs/decisoes.md](docs/decisoes.md).
+3. **Engenharia:** protocolo e premissas commitados antes do primeiro modelo; duas avaliações (a verdade da simulação e a Qini que se veria num teste real); estudo de tamanho de 2 mil a 40 mil leads; o mesmo desenho sem sorteio.
+4. **Prova:** com 8 mil leads, uplift e lead score empatam (37,5 contra 37,8 vendas a mais); com 40 mil, o uplift chega a 73% do oráculo e o lead score para em 63%; sem sorteio, a comparação ingênua mostra o efeito 3,5 vezes maior.
+5. **O que deu errado:** a Qini, que é o que se teria na vida real, não separa nenhum modelo com 4 mil leads de teste, e sem sorteio ela elege o modelo errado. E o grupo "não perturbe" saiu com só 50 leads.
+
+## Onde ele entra
+
+```mermaid
+flowchart LR
+    G["01 gerador<br/>8.000 leads"] --> C["campanha sorteada<br/>efeito plantado"]
+    P14["14 lead score"] --> R["modelo de resposta"]
+    C --> R
+    C --> U["T e X-learner"]
+    P13["13 testes A/B<br/>teste sorteado e grande"] -.-> C
+    R --> D["quem ligar: 30%"]
+    U --> D
+```
+
+## O que rodou e onde
+
+| Peça | Ferramenta | Onde roda | Por quê |
+| --- | --- | --- | --- |
+| Efeito e campanha | NumPy, pandas | local | 100 campanhas com sementes diferentes |
+| Modelos de uplift | `causalml` (T e X-learner), LightGBM, scikit-learn | local, cerca de 5 min | métodos padrão, conferidos contra uma implementação própria |
+| Avaliação | Qini do `causalml` e a verdade da simulação | local | o que se veria num teste real contra o que é |
+| Testes | pytest (7) e uma campanha de ponta a ponta | CI | o oráculo nunca perde |
+
 ## Problema
 
-- O [lead scoring](https://github.com/amaral-code/lead-scoring-ml) (projeto 03) responde **quem vai comprar**. Por isso manda ligar para quem pediu demonstração, que compraria de qualquer jeito.
+- O [lead scoring](https://github.com/amaral-code/lead-scoring-ml) (projeto 14) responde **quem vai comprar**. Por isso manda ligar para quem pediu demonstração, que compraria de qualquer jeito.
 - O [projeto 15](https://github.com/amaral-code/churn-prediction) terminou sem saber o efeito do contato.
 - O [projeto 13](https://github.com/amaral-code/ab-testing-campaigns) mostrou que medir efeito pede teste sorteado e grande.
 
@@ -77,9 +109,19 @@ Os vendedores ligam para quem parece mais quente:
 ## Recomendações
 
 1. **Nas premissas, cada ligação vale em média R$ 417** (2,28 pontos × R$ 18.301) **e custa R$ 12.** Ligar para todos traz 2,4 vezes o ganho da melhor escolha de 30%. Aumentar a capacidade dos SDRs vale mais do que escolher melhor.
-2. **Com a capacidade fixa em 30%, usar o lead score hoje.** Ele empata com o uplift e já existe (projeto 03).
+2. **Com a capacidade fixa em 30%, usar o lead score hoje.** Ele empata com o uplift e já existe (projeto 14).
 3. **Sortear uma parte das ligações todo trimestre** até juntar de 20 mil a 40 mil leads. Só então trocar o lead score pelo uplift, e comprovar a troca num teste sorteado.
 4. **Nunca medir efeito de ligação comparando quem recebeu com quem não recebeu.**
+
+## Falhas e achados
+
+| O que aconteceu | Como apareceu | O que mudou |
+| --- | --- | --- |
+| A Qini não separa os modelos com 4 mil leads de teste | intervalo de 95% em 100 campanhas | recomendação: juntar de 20 mil a 40 mil leads sorteados antes de trocar |
+| Sem sorteio, a comparação ingênua dá +8,0 pontos para +2,3 reais | cenário observacional | [explicação para o time de vendas](docs/correlacao-e-causalidade.md) |
+| A Qini sem sorteio elege o lead score (0,124 contra 0,024) | cenário observacional | ficou no resultado de propósito |
+| O grupo "não perturbe" saiu com 50 leads | regra fixada antes de olhar | está nos limites |
+| O README chamava o lead scoring de projeto 03 | conferência dos links da série, 11/12/2026 | é o 14; corrigido aqui e no protocolo |
 
 ## Limites
 
@@ -98,38 +140,16 @@ python -m uplift.experimento            # 100 + 100 campanhas e 4 tamanhos: cerc
 python -m uplift.graficos
 ```
 
----
+Decisões: [docs/decisoes.md](docs/decisoes.md). Levar para a vida real: [docs/runbook.md](docs/runbook.md).
 
-## English
+## CI/CD
 
-Who should NovaTech's SDRs call: those who will buy, or those who buy **because of** the call? The project runs on a simulated randomized campaign over the generator's 8,000 leads, with a planted, known effect:
-- it trains causalml T- and X-learners against the usual lead score;
-- it measures how large the test must be for uplift to pay off;
-- it shows why "called leads bought more" is not causal evidence.
+| Workflow | Quando | O que faz |
+| --- | --- | --- |
+| ci | push e pull request | ruff, 7 testes e uma campanha de ponta a ponta |
+| release | tag `v*` | testa de novo e publica os resultados das 100 campanhas, as imagens e os documentos |
+| Dependabot | todo mês | actions e pip |
 
-**Method.**
-- The [protocol](docs/protocolo.md) and the [planted effect](docs/premissas.md) were committed before any model.
-- There are 100 randomized campaigns with a 50/50 train/test split. The learner (logistic or LightGBM) is chosen by validation Qini.
-- Two evaluations are reported: true incremental sales (only simulation knows them) and Qini (what a real test shows). The SDRs have capacity for 30% of leads.
-- causalml's T-learner was checked against a hand-made one, matching to 10⁻⁶.
+## Licença
 
-**Results.**
-- **With 8,000 leads, uplift ties the lead score:** 37.5 (T) vs 37.8 extra sales in the top 30%. Both are 1.4× random, and the oracle reaches 62.5.
-  - The lead score spends 33% of its calls on leads who would buy anyway; uplift spends 12-16%.
-  - Qini on 4,000 test leads cannot separate the models; even the oracle's interval nearly touches zero.
-- **Uplift wins only with larger tests:** 68% of the oracle against 63% for the lead score at 20k leads, and 73-74% against 63% at 40k.
-- **Without randomization:**
-  - the naive comparison shows +8.0 points for a true +2.3;
-  - inverse-propensity weighting recovers +2.2;
-  - non-randomized Qini picks the wrong model.
-
-**Recommendations.**
-- Under these assumptions a call is worth about R$ 417 and costs R$ 12, so adding SDR capacity beats better targeting.
-- At fixed capacity, keep the lead score for now.
-- Randomize part of the calls each quarter until there are 20-40k leads, then switch to uplift.
-
-**Limits.**
-- The effect is planted, and the base leads are synthetic.
-- The "do not disturb" group has only 50 leads.
-- The test-size study used 30 runs with LightGBM fixed.
-- Propensity correction worked only because there is no hidden confounding.
+MIT
