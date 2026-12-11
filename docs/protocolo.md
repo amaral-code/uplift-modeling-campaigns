@@ -31,7 +31,7 @@ Comparar as duas diz o quanto confiar na segunda.
 | Modelo | O que estima |
 | --- | --- |
 | Aleatório | nada (referência) |
-| **Modelo de resposta** | a chance de comprar, como o lead scoring do [projeto 03](https://github.com/amaral-code/lead-scoring-ml). É o que um time de vendas usaria. |
+| **Modelo de resposta** | a chance de comprar, como o lead scoring do [projeto 14](https://github.com/amaral-code/lead-scoring-ml). É o que um time de vendas usaria. |
 | **T-learner** | um modelo para quem recebeu ligação, outro para quem não recebeu; o uplift é a diferença |
 | **X-learner** | T-learner corrigido pelo efeito imputado em cada grupo, pesado pela chance de ter recebido a ligação |
 | Oráculo | o uplift verdadeiro (só existe na simulação; é o teto) |
