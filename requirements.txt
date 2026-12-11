@@ -6,5 +6,5 @@ pandas==3.1.2
 numpy==2.4.6
 scipy
 matplotlib
-pytest==8.4.2
+pytest==9.2.0
 ruff==0.17.6
